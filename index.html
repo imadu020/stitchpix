@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StitchPix — Photo to Cross-Stitch Pattern Maker (Free, No Sign-Up)</title>
+<meta name="description" content="Turn any photo into a stitchable cross-stitch chart in seconds: real colour quantization, matched to 278 real DMC floss colours, with a symbol chart, stitch counts, skein estimates and a printable chart. Free, on-device, no sign-up.">
+<link rel="canonical" href="https://stitchpix.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StitchPix">
+<meta property="og:title" content="StitchPix — Photo to Cross-Stitch Pattern Maker (Free, No Sign-Up)">
+<meta property="og:description" content="Turn any photo into a stitchable cross-stitch chart in seconds: real colour quantization, matched to 278 real DMC floss colours, with a symbol chart, stitch counts, skein estimates and a printable chart. Free, on-device, no sign-up.">
+<meta property="og:url" content="https://stitchpix.pages.dev/">
+<meta property="og:image" content="https://stitchpix.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="StitchPix — Photo to Cross-Stitch Pattern Maker (Free, No Sign-Up)">
+<meta name="twitter:description" content="Turn any photo into a stitchable cross-stitch chart in seconds: real colour quantization, matched to 278 real DMC floss colours, with a symbol chart, stitch counts, skein estimates and a printable chart. Free, on-device, no sign-up.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"StitchPix","url":"https://stitchpix.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is StitchPix really free? Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 completely free, no account, no sign-up, no chart caps. The whole maker runs in your browser, so there is nothing to pay for and nothing to unlock."}}, {"@type": "Question", "name": "Does my photo get uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your photo is drawn onto a canvas on your own device and converted there. It is never sent to a server \u2014 there is no server side to this tool at all."}}, {"@type": "Question", "name": "How many DMC colours does StitchPix use?", "acceptedAnswer": {"@type": "Answer", "text": "The palette shipped with this site holds 278 real DMC stranded-cotton colours \u2014 floss number, official colour name and a screen approximation of the shade. It is a curated subset covering the full hue range, not the complete DMC range, and the maker only ever picks from these colours. Hex values are screen approximations: check against a physical DMC shade card before you buy."}}, {"@type": "Question", "name": "How many colours should I choose for my photo?", "acceptedAnswer": {"@type": "Answer", "text": "Start with 12\u201320 for most photos. Fewer colours (4\u201310) gives a bold, poster-like chart that is fast to stitch and easy on the floss budget; more colours (25\u201340) keeps gradients and shading, especially in portraits. If the chart looks muddy, raise the colour count before you raise the stitch width."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StitchPix Pattern Maker", "url": "https://stitchpix.pages.dev/", "applicationCategory": "DesignApplication", "operatingSystem": "Any (browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<div id="loader" role="status">Loading StitchPix…</div>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark">✜</span>Stitch<span>Pix</span></a>
+    <nav><a href="/">Pattern Maker</a><a href="/how-it-works/">How It Works</a><a href="/fabric-counts/">Fabric Counts</a><a href="/faq/">FAQ</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero">
+  <p class="kicker">Free · No sign-up · Your photo never leaves your device</p>
+  <h1>Your photo, as a <span>cross-stitch chart</span></h1>
+  <p class="lede">Drop in a photo and StitchPix reduces it to real DMC floss colours — a colour-block
+  chart, a symbol chart, per-colour stitch counts and skein estimates, ready to print. The sample
+  picture below is already converted: move a slider and watch it rebuild.</p>
+</section>
+
+<div id="dropzone" class="dropzone no-print" role="button" tabindex="0" aria-label="Upload a photo">
+  <strong>Drop a photo here, or click to choose one</strong>
+  <p class="small">JPG or PNG. Your photo never leaves this device — the conversion happens on this page.</p>
+  <input type="file" id="file-input" accept="image/*" hidden>
+</div>
+<p class="no-print"><button type="button" class="btn ghost" id="sample-btn">↻ Reload the sample picture</button>
+<span class="small">The sample above is already converted — change any control and watch the chart rebuild.</span></p>
+<div class="src-row">
+  <img id="src-preview" alt="Your photo, shown only on this device">
+  <div class="controls no-print">
+    <label class="fld">Stitch width: <span id="ctl-width-out">80</span> stitches
+      <input type="range" id="ctl-width" min="20" max="150" step="1" value="80"></label>
+    <label class="fld">Colours: <span id="ctl-colours-out">16</span>
+      <input type="range" id="ctl-colours" min="2" max="40" step="1" value="16"></label>
+    <label class="fld">Fabric count
+      <select id="ctl-fabric">
+        <option value="14" selected>14-count Aida</option>
+        <option value="16">16-count Aida</option>
+        <option value="18">18-count Aida</option>
+      </select></label>
+    <label class="fld">Zoom (cell size)
+      <input type="range" id="ctl-zoom" min="6" max="30" step="1" value="14"></label>
+  </div>
+</div>
+<p id="meta" role="status"></p>
+<p class="small"><strong>Honest limitation:</strong> this is a screen approximation of floss colours —
+portraits and skin tones need more colours and a bigger grid. Floss shades are approximations too:
+check against a physical DMC shade card before buying.</p>
+<div class="toolbar no-print" role="group" aria-label="Chart view">
+  <button type="button" class="btn active" data-view="colour">Colour blocks</button>
+  <button type="button" class="btn ghost" data-view="both">Colour + symbols</button>
+  <button type="button" class="btn ghost" data-view="symbol">Symbol chart</button>
+  <span class="spacer"></span>
+  <button type="button" class="btn ghost" id="export-png">Download PNG</button>
+  <button type="button" class="btn ghost" id="export-json">Download JSON</button>
+  <button type="button" class="btn ghost" id="print-btn">Print chart</button>
+  <label class="btn ghost">Import JSON <input type="file" id="import-json" accept="application/json" hidden></label>
+</div>
+<div class="chart-wrap"><canvas id="chart" aria-label="Your cross-stitch chart"></canvas></div>
+<h2 class="print-only">StitchPix pattern — legend</h2>
+<div id="legend"></div>
+<div class="ad-slot" data-slot="in-content"></div>
+<section class="no-print">
+  <h2>Floss palette — the 278 DMC colours shipped with StitchPix</h2>
+  <p id="paint-note" class="small">This is the complete palette this maker can pick from — a curated subset of the
+  DMC range with broad hue coverage, not the full DMC catalogue. Click a legend colour's Paint button,
+  then click a swatch here to swap that colour for a different floss.</p>
+  <div id="palette" class="palette"></div>
+</section>
+<section class="no-print">
+  <h2>Save this pattern</h2>
+  <p class="small">Saved patterns live only in this browser (localStorage) — nothing is uploaded.</p>
+  <label class="fld">Pattern name <input type="text" id="save-name" maxlength="60" placeholder="e.g. Grandma's garden"></label>
+  <p><button type="button" class="btn" id="save-btn">Save pattern</button></p>
+  <ul id="saved-list"></ul>
+</section>
+
+<section>
+  <h2>How it works, in four steps</h2>
+  <div class="steps">
+    <div class="step"><strong>1 · Add a photo</strong>Upload or drag one in — or start from the sample. Nothing is uploaded; the file is read by your own browser.</div>
+    <div class="step"><strong>2 · Pick size &amp; colours</strong>Set the stitch width and how many floss colours to allow. The finished size on 14, 16 or 18-count fabric is worked out live.</div>
+    <div class="step"><strong>3 · Edit the chart</strong>Fix stray pixels with click-to-repaint, swap any floss colour from the palette, and check the chart as colour blocks or symbols.</div>
+    <div class="step"><strong>4 · Print, save, stitch</strong>Print the chart and legend, download a PNG or JSON, or save the pattern in your browser for later.</div>
+  </div>
+  <p><a href="/how-it-works/">Read how the conversion engine works →</a></p>
+</section>
+<section>
+  <h2>Questions, answered honestly</h2>
+  <h3>Is StitchPix really free? Do I need an account?</h3><p>Yes — completely free, no account, no sign-up, no chart caps. The whole maker runs in your browser, so there is nothing to pay for and nothing to unlock.</p><h3>Does my photo get uploaded anywhere?</h3><p>No. Your photo is drawn onto a canvas on your own device and converted there. It is never sent to a server — there is no server side to this tool at all.</p><h3>How many DMC colours does StitchPix use?</h3><p>The palette shipped with this site holds 278 real DMC stranded-cotton colours — floss number, official colour name and a screen approximation of the shade. It is a curated subset covering the full hue range, not the complete DMC range, and the maker only ever picks from these colours. Hex values are screen approximations: check against a physical DMC shade card before you buy.</p><h3>How many colours should I choose for my photo?</h3><p>Start with 12–20 for most photos. Fewer colours (4–10) gives a bold, poster-like chart that is fast to stitch and easy on the floss budget; more colours (25–40) keeps gradients and shading, especially in portraits. If the chart looks muddy, raise the colour count before you raise the stitch width.</p>
+  <p><a href="/faq/">All questions →</a></p>
+</section><section class="fleet-dir" id="all-our-websites">
+  <h2>All our websites</h2>
+  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>
+  <div class="fleet-grid"><div class="fleet-group"><h3>Craft &amp; Making</h3><ul><li><a href="https://stitchpix.pages.dev"><strong>StitchPix</strong> — Photo to cross-stitch pattern maker</a></li><li><a href="https://crochet-library.pages.dev"><strong>Crochet Library</strong> — Crochet stitches &amp; patterns</a></li><li><a href="https://mehndi-studio-bh9.pages.dev"><strong>Mehndi Studio</strong> — Mehndi designs for every occasion</a></li></ul></div><div class="fleet-group"><h3>Creator Tools</h3><ul><li><a href="https://photomint.pages.dev"><strong>PhotoMint</strong> — Photo editor &amp; ID photos</a></li><li><a href="https://figurinhas-2yt.pages.dev"><strong>Figurinhas BR</strong> — Sticker maker &amp; packs</a></li><li><a href="https://cutmint.pages.dev"><strong>CutMint</strong> — Auto video editor in your browser</a></li><li><a href="https://clipmint-580.pages.dev"><strong>ClipMint</strong> — Shorts clipping &amp; captions</a></li></ul></div><div class="fleet-group"><h3>Fun &amp; Entertainment</h3><ul><li><a href="https://playpocket.pages.dev"><strong>Playpocket</strong> — 200 free browser games</a></li><li><a href="https://dreamlandhd.pages.dev"><strong>Dreamland</strong> — Free legal movies &amp; anime</a></li><li><a href="https://party-questions.pages.dev"><strong>Party Questions Hub</strong> — 700 question cards for parties</a></li></ul></div><div class="fleet-group"><h3>Study &amp; Tools</h3><ul><li><a href="https://web.scholarpath.workers.dev"><strong>ScholarPath</strong> — Scholarships for Pakistani students</a></li><li><a href="https://word-solver-94j.pages.dev"><strong>Word Solver</strong> — Unscrambler, anagram solver &amp; Wordle helper</a></li><li><a href="https://test-arena-1nz.pages.dev"><strong>Test Arena</strong> — Every type of test, every level — timed mocks</a></li></ul></div><div class="fleet-group"><h3>Hub</h3><ul><li><a href="https://webmintpk.pages.dev"><strong>WebMint</strong> — All our sites in one hub</a></li></ul></div></div>
+</section>
+<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#880E4F" href="https://crochet-library.pages.dev"><span class="sister-mark">C</span><span class="sister-body"><strong>Crochet Library</strong><span>44 crochet stitches illustrated + free patterns</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#0277BD" href="https://photomint.pages.dev"><span class="sister-mark">P</span><span class="sister-body"><strong>PhotoMint</strong><span>Photo editor & ID photos in your browser</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#D500F9" href="https://figurinhas-2yt.pages.dev"><span class="sister-mark">F</span><span class="sister-body"><strong>Figurinhas BR</strong><span>Sticker maker — create and share sticker packs</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#33691E" href="https://webmintpk.pages.dev"><span class="sister-mark">W</span><span class="sister-body"><strong>WebMint Hub</strong><span>All our free sites in one hub</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>StitchPix</strong> — turn any photo into a stitchable cross-stitch chart, free, in your browser. Palette checked 8 December 2026.</p>
+  <p class="foot-note">StitchPix is a free pattern maker. Floss numbers and colour names are from the real DMC stranded-cotton range, but the hex values shown are screen approximations — check against a physical DMC shade card before buying floss. Skein counts are estimates, not guarantees.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/faq/">FAQ</a> · <a href="/#all-our-websites">All our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/dmc.js" defer></script>
+<script src="/assets/js/engine.js" defer></script>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

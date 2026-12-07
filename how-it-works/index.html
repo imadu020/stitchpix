@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Photo to Cross-Stitch Conversion Works | StitchPix</title>
+<meta name="description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
+<link rel="canonical" href="https://stitchpix.pages.dev/how-it-works/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StitchPix">
+<meta property="og:title" content="How Photo to Cross-Stitch Conversion Works | StitchPix">
+<meta property="og:description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
+<meta property="og:url" content="https://stitchpix.pages.dev/how-it-works/">
+<meta property="og:image" content="https://stitchpix.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Photo to Cross-Stitch Conversion Works | StitchPix">
+<meta name="twitter:description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"StitchPix","url":"https://stitchpix.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "StitchPix", "item": "https://stitchpix.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "How Photo to Cross-Stitch Conversion Works", "item": "https://stitchpix.pages.dev/how-it-works/"}]}</script>
+</head>
+<body>
+<div id="loader" role="status">Loading StitchPix…</div>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark">✜</span>Stitch<span>Pix</span></a>
+    <nav><a href="/">Pattern Maker</a><a href="/how-it-works/">How It Works</a><a href="/fabric-counts/">Fabric Counts</a><a href="/faq/">FAQ</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero">
+  <p class="kicker">Under the hood</p>
+  <h1>How a photo becomes a <span>stitchable chart</span></h1>
+  <p class="lede">No fake posterize filter: StitchPix runs a real colour-quantization engine in your
+  browser, then matches every colour it finds to the nearest real DMC floss.</p>
+</section>
+<section>
+  <h2>Step 1 — Shrink to the grid</h2>
+  <p>Your photo is drawn onto a small canvas exactly the size of the stitch grid you chose — say
+  80 stitches wide, with the height following the photo's aspect ratio. Each canvas pixel becomes
+  one cross stitch.</p>
+  <h2>Step 2 — Median-cut quantization</h2>
+  <p>A photo holds thousands of colours; a chart needs a handful. StitchPix collects every colour
+  in the shrunken image, then repeatedly splits the colour box with the widest channel range at
+  its weighted median — the classic median-cut algorithm — until only your chosen number of
+  colours remains. Each surviving colour is the average of the pixels it stands for, weighted by
+  how many pixels use it, so big areas of sky or skin keep their true shade.</p>
+  <h2>Step 3 — Matching to real DMC floss</h2>
+  <p>Every quantized colour is converted to the CIE Lab colour space and matched to the nearest of
+  the 278 DMC stranded-cotton colours in the shipped palette, using perceptual (Lab)
+  distance — the same way a human eye judges "closest". Colours that land on the same floss are
+  merged, so the final chart often uses slightly fewer colours than you allowed. The hex values
+  shown are screen approximations of the floss shades — check against a physical DMC shade card.</p>
+  <h2>Choosing a colour count</h2>
+  <p><strong>2–8 colours:</strong> logos, pixel-art looks, bold simple shapes. <strong>10–20:</strong>
+  most photos — pets, houses, landscapes. <strong>25–40:</strong> portraits and anything with soft
+  gradients. More colours always means more skeins to buy and more thread changes while stitching,
+  so use the smallest count that still reads clearly.</p>
+  <h2>Choosing a stitch width</h2>
+  <p>Detail lives in the grid size. Under 40 stitches wide, faces dissolve; 80–120 stitches keeps
+  real photographic detail. Remember the trade-off: doubling the width quadruples the stitches —
+  and roughly quadruples your stitching time.</p>
+  <p><a class="btn" href="/">Open the maker</a></p>
+</section><div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#880E4F" href="https://crochet-library.pages.dev"><span class="sister-mark">C</span><span class="sister-body"><strong>Crochet Library</strong><span>44 crochet stitches illustrated + free patterns</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#0277BD" href="https://photomint.pages.dev"><span class="sister-mark">P</span><span class="sister-body"><strong>PhotoMint</strong><span>Photo editor & ID photos in your browser</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#D500F9" href="https://figurinhas-2yt.pages.dev"><span class="sister-mark">F</span><span class="sister-body"><strong>Figurinhas BR</strong><span>Sticker maker — create and share sticker packs</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#33691E" href="https://webmintpk.pages.dev"><span class="sister-mark">W</span><span class="sister-body"><strong>WebMint Hub</strong><span>All our free sites in one hub</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>StitchPix</strong> — turn any photo into a stitchable cross-stitch chart, free, in your browser. Palette checked 8 December 2026.</p>
+  <p class="foot-note">StitchPix is a free pattern maker. Floss numbers and colour names are from the real DMC stranded-cotton range, but the hex values shown are screen approximations — check against a physical DMC shade card before buying floss. Skein counts are estimates, not guarantees.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/faq/">FAQ</a> · <a href="/#all-our-websites">All our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+</body>
+</html>
