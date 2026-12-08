@@ -1,12 +1,14 @@
-/* StitchPix engine — real median-cut colour quantization, DMC matching,
-   finished-size maths, stitch counts and skein estimates.
+/* StitchPix engine — real median-cut colour quantization (medoid
+   representatives), CIE Lab (CIE76) assignment to real DMC floss,
+   area-averaged sampling, confetti cleanup, optional Floyd–Steinberg
+   dithering, finished-size maths, stitch counts and skein estimates.
    Pure functions (no DOM) so the same code runs in the browser and in tests.
-   Depends on dmc.js (DMC, nearestDMC) when loaded in the browser; in Node
-   tests it requires ./dmc.js. */
+   Depends on dmc.js (DMC, nearestDMC, rgbToLab) when loaded in the browser;
+   in Node tests it requires ./dmc.js. */
 "use strict";
-var _dmc = (typeof DMC!=="undefined") ? {DMC:DMC,nearestDMC:nearestDMC}
+var _dmc = (typeof DMC!=="undefined") ? {DMC:DMC,nearestDMC:nearestDMC,rgbToLab:rgbToLab}
   : ((typeof require!=="undefined") ? require("./dmc.js") : null);
-var DMC_LIST = _dmc.DMC, nearestDMCf = _dmc.nearestDMC;
+var DMC_LIST = _dmc.DMC, nearestDMCf = _dmc.nearestDMC, rgbToLabf = _dmc.rgbToLab;
 
 var SYMBOLS = ["●","▲","■","◆","★","✚","♥","♦","♣","♠","✖","◉","◎","△","▽","◁","▷","⬟","⬢","✿","♞","♜","✦","✧","⬣","⬤","▣","▤","▥","▦","▧","▨","▩","♢","♤","♡","♧","✜","⬒","⬓"];
 /* Skein estimate basis (labelled as an estimate on the site): one DMC skein
@@ -16,28 +18,62 @@ var SYMBOLS = ["●","▲","■","◆","★","✚","♥","♦","♣","♠","✖"
 var SKEIN_LENGTH_M = 8.7;
 var STITCHES_PER_SKEIN_EST = 1500;
 
+function pxAt(pixels, i){
+  if (typeof pixels[0]==="number"){
+    var a = pixels[i*4+3];
+    if (a!==undefined && a<128) return [255,255,255]; /* transparent -> white */
+    return [pixels[i*4], pixels[i*4+1], pixels[i*4+2]];
+  }
+  return [pixels[i][0], pixels[i][1], pixels[i][2]];
+}
+
+/* True per-cell area (box) averaging: downsample an iw x ih RGBA image to a
+   w x h grid, weighting every source pixel by the fraction of it that falls
+   inside each destination cell. Thin 1-2px features survive as lightened
+   cells instead of vanishing the way a single drawImage resample can drop
+   them (browser-dependent). Returns a Uint8ClampedArray (w*h*4). */
+function sampleToGrid(rgba, iw, ih, w, h){
+  var out = new Uint8ClampedArray(w*h*4);
+  for (var gy=0; gy<h; gy++){
+    var fy0 = gy*ih/h, fy1 = (gy+1)*ih/h;
+    var sy0 = Math.floor(fy0), sy1 = Math.min(ih, Math.ceil(fy1));
+    for (var gx=0; gx<w; gx++){
+      var fx0 = gx*iw/w, fx1 = (gx+1)*iw/w;
+      var sx0 = Math.floor(fx0), sx1 = Math.min(iw, Math.ceil(fx1));
+      var r=0,g=0,b=0,a=0,tot=0;
+      for (var sy=sy0; sy<sy1; sy++){
+        var wy = Math.min(fy1, sy+1) - Math.max(fy0, sy); if (wy<=0) continue;
+        for (var sx=sx0; sx<sx1; sx++){
+          var wx = Math.min(fx1, sx+1) - Math.max(fx0, sx); if (wx<=0) continue;
+          var wgt = wx*wy, si = (sy*iw+sx)*4;
+          r += rgba[si]*wgt; g += rgba[si+1]*wgt; b += rgba[si+2]*wgt; a += rgba[si+3]*wgt; tot += wgt;
+        }
+      }
+      var oi = (gy*w+gx)*4;
+      if (tot>0){ out[oi]=r/tot; out[oi+1]=g/tot; out[oi+2]=b/tot; out[oi+3]=a/tot; }
+    }
+  }
+  return out;
+}
+
 /* pixels: Uint8ClampedArray-like RGBA (or array of [r,g,b]) at width*height.
    Returns an array of unique {r,g,b,count} sampled colours. */
 function collectColours(pixels, count){
   var map = new Map();
   for (var i=0;i<count;i++){
-    var r,g,b;
-    if (pixels instanceof Uint8ClampedArray || Array.isArray(pixels[0])===false && typeof pixels[0]==="number"){
-      r=pixels[i*4]; g=pixels[i*4+1]; b=pixels[i*4+2];
-      var a = pixels.length>=count*4 ? pixels[i*4+3] : 255;
-      if (a!==undefined && a<128){ r=255; g=255; b=255; } /* transparent -> white */
-    } else { var p=pixels[i]; r=p[0]; g=p[1]; b=p[2]; }
-    var key=(r<<16)|(g<<8)|b;
+    var p = pxAt(pixels, i);
+    var key=(p[0]<<16)|(p[1]<<8)|p[2];
     var e=map.get(key);
-    if(e) e.count++; else map.set(key,{r:r,g:g,b:b,count:1});
+    if(e) e.count++; else map.set(key,{r:p[0],g:p[1],b:p[2],count:1});
   }
   return Array.from(map.values());
 }
 
 /* Median-cut quantization: split the colour box with the largest channel
    range at its weighted median, repeat until maxColours boxes (or no box
-   can split). Returns representative colours [{r,g,b,count}] — count is the
-   number of source pixels each representative stands for. */
+   can split). Each box's representative is its MEDOID — the actual source
+   colour in the box nearest the box mean — not the box average, so a
+   representative is always a real colour from the photo. */
 function medianCut(colours, maxColours){
   function boxRange(box){
     var mn=[255,255,255], mx=[0,0,0];
@@ -65,7 +101,12 @@ function medianCut(colours, maxColours){
   return boxes.map(function(box){
     var t=0,r=0,g=0,b=0;
     box.forEach(function(c){ t+=c.count; r+=c.r*c.count; g+=c.g*c.count; b+=c.b*c.count; });
-    return {r:Math.round(r/t), g:Math.round(g/t), b:Math.round(b/t), count:t};
+    var mr=r/t, mg=g/t, mb=b/t, best=null, bd=Infinity;
+    box.forEach(function(c){
+      var dr=c.r-mr, dg=c.g-mg, db=c.b-mb, d=dr*dr+dg*dg+db*db;
+      if(d<bd){ bd=d; best=c; }
+    });
+    return {r:best.r, g:best.g, b:best.b, count:t};
   });
 }
 
@@ -75,48 +116,224 @@ function quantize(pixels, count, maxColours){
   return medianCut(colours, maxColours);
 }
 
-function nearestRep(reps, r, g, b, cache){
-  var key=(r<<16)|(g<<8)|b;
-  var hit=cache.get(key); if(hit!==undefined) return hit;
-  var bi=0, bd=Infinity;
-  for(var i=0;i<reps.length;i++){
-    var dr=r-reps[i].r, dg=g-reps[i].g, db=b-reps[i].b;
-    /* weighted RGB distance (human eye is most sensitive to green) */
-    var d=0.30*dr*dr+0.59*dg*dg+0.11*db*db;
-    if(d<bd){bd=d;bi=i;}
+function labDist2(labA, labB){
+  var dl=labA[0]-labB[0], da=labA[1]-labB[1], db=labA[2]-labB[2];
+  return dl*dl+da*da+db*db;
+}
+
+/* Choose the DMC set (indices into DMC_LIST, at most maxColours):
+   seed with the medoid representatives mapped to their nearest DMC colours,
+   fill any budget freed by merged duplicates with the palette colour that
+   most reduces the total Lab ΔE over the image's unique colours, then run
+   swap-refinement passes (replace a chosen colour with an unused one while
+   the total error keeps falling). Distances use a precomputed
+   unique-colour x palette ΔE matrix, so this stays fast. */
+function selectChosenSet(pixels, count, reps, maxColours){
+  var seed = [], inSeed = new Set();
+  reps.forEach(function(rp){
+    var di = DMC_LIST.indexOf(nearestDMCf(rp.r, rp.g, rp.b));
+    if(!inSeed.has(di)){ inSeed.add(di); seed.push(di); }
+  });
+  var uniques = collectColours(pixels, count);
+  if(uniques.length <= maxColours) return seed;
+  var sample = uniques;
+  if(sample.length > 3500){
+    var step = sample.length/3500, s = [];
+    for(var i=0;i<sample.length;i+=step) s.push(sample[Math.floor(i)]);
+    sample = s;
   }
-  cache.set(key,bi); return bi;
+  var U = sample.length, P = DMC_LIST.length;
+  var dist = new Float32Array(U*P);
+  for(var u=0;u<U;u++){
+    var lab = rgbToLabf(sample[u].r, sample[u].g, sample[u].b);
+    for(var p=0;p<P;p++) dist[u*P+p] = Math.sqrt(labDist2(lab, DMC_LIST[p].lab));
+  }
+  var wts = sample.map(function(c){ return c.count; });
+  var chosen = seed.slice(), inCh = new Set(chosen);
+  /* Greedy fill, using an incremental best-distance array: O(U) per candidate. */
+  var bestDist = new Float32Array(U).fill(Infinity);
+  function refreshBest(){
+    bestDist.fill(Infinity);
+    for(var u=0;u<U;u++) for(var k=0;k<chosen.length;k++){
+      var d = dist[u*P+chosen[k]]; if(d<bestDist[u]) bestDist[u]=d;
+    }
+  }
+  refreshBest();
+  while(chosen.length < maxColours){
+    var bestC = -1, bestCost = Infinity;
+    for(var c=0;c<P;c++){
+      if(inCh.has(c)) continue;
+      var cost = 0;
+      for(var u2=0;u2<U;u2++){ var dc = dist[u2*P+c]; cost += wts[u2]*(dc<bestDist[u2]?dc:bestDist[u2]); }
+      if(cost < bestCost){ bestCost = cost; bestC = c; }
+    }
+    if(bestC<0) break;
+    chosen.push(bestC); inCh.add(bestC);
+    for(var u3=0;u3<U;u3++){ var dn = dist[u3*P+bestC]; if(dn<bestDist[u3]) bestDist[u3]=dn; }
+  }
+  /* Swap refinement: per pass, precompute each unique colour's best and
+     second-best chosen distances so a trial swap costs O(U) per candidate. */
+  for(var pass=0; pass<2; pass++){
+    var b1 = new Float32Array(U).fill(Infinity), b2 = new Float32Array(U).fill(Infinity), bIdx = new Int32Array(U);
+    for(var u4=0;u4<U;u4++){
+      for(var k2=0;k2<chosen.length;k2++){
+        var dd = dist[u4*P+chosen[k2]];
+        if(dd<b1[u4]){ b2[u4]=b1[u4]; b1[u4]=dd; bIdx[u4]=k2; }
+        else if(dd<b2[u4]){ b2[u4]=dd; }
+      }
+    }
+    var improved = false;
+    for(var ci=0; ci<chosen.length; ci++){
+      var curCost = 0;
+      for(var u5=0;u5<U;u5++) curCost += wts[u5]*b1[u5];
+      var bSwap = -1, bCost = curCost;
+      for(var c2=0;c2<P;c2++){
+        if(inCh.has(c2)) continue;
+        var tc = 0;
+        for(var u6=0;u6<U;u6++){
+          var without = (bIdx[u6]===ci) ? b2[u6] : b1[u6];
+          var dc2 = dist[u6*P+c2];
+          tc += wts[u6]*(dc2<without?dc2:without);
+        }
+        if(tc < bCost - 0.5){ bCost = tc; bSwap = c2; }
+      }
+      if(bSwap>=0){
+        inCh.delete(chosen[ci]); chosen[ci]=bSwap; inCh.add(bSwap); improved = true;
+        for(var u7=0;u7<U;u7++){
+          var dNew = dist[u7*P+bSwap];
+          if(bIdx[u7]===ci){ /* removed colour was the best: rebuild this row */
+            var nb1=Infinity, nb2=Infinity, nIdx=0;
+            for(var k3=0;k3<chosen.length;k3++){ var d3=dist[u7*P+chosen[k3]];
+              if(d3<nb1){ nb2=nb1; nb1=d3; nIdx=k3; } else if(d3<nb2){ nb2=d3; } }
+            b1[u7]=nb1; b2[u7]=nb2; bIdx[u7]=nIdx;
+          } else if(dNew<b1[u7]){ b2[u7]=b1[u7]; b1[u7]=dNew; bIdx[u7]=ci; }
+          else if(dNew<b2[u7]){ b2[u7]=dNew; }
+        }
+      }
+    }
+    if(!improved) break;
+  }
+  return chosen;
 }
 
 /* Build a stitch pattern from RGBA pixels at gridW x gridH.
-   Returns {width,height,grid:[dmcIndex...], colours:[{dmc,count,symbol}]} */
-function buildPattern(pixels, gridW, gridH, maxColours){
+   Assignment stage: representatives map to their nearest DMC colours (the
+   chosen set, colour limit never exceeded), then EVERY pixel is assigned to
+   its nearest chosen-DMC colour by CIE Lab ΔE — so no cell is stuck with a
+   wrong-hue representative when a chosen floss matches it far better.
+   opts.dither: Floyd–Steinberg error diffusion in RGB space (nearest chosen
+   DMC still picked by Lab ΔE per pixel).
+   Returns {width,height,grid:[colourIndex...], colours:[{...}]} */
+function buildPattern(pixels, gridW, gridH, maxColours, opts){
+  opts = opts || {};
   var reps = quantize(pixels, gridW*gridH, maxColours);
-  /* Map each representative to its nearest DMC colour; merge reps that land
-     on the same DMC colour. */
-  var dmcByRep = reps.map(function(rp){ return nearestDMCf(rp.r,rp.g,rp.b); });
-  var cache = new Map(), grid = new Array(gridW*gridH);
-  var usedOrder = [], usedIdx = new Map();
-  for(var i=0;i<gridW*gridH;i++){
-    var r,g,b;
-    if(typeof pixels[0]==="number"){ r=pixels[i*4]; g=pixels[i*4+1]; b=pixels[i*4+2];
-      if(pixels[i*4+3]!==undefined && pixels[i*4+3]<128){ r=255;g=255;b=255; } }
-    else { r=pixels[i][0]; g=pixels[i][1]; b=pixels[i][2]; }
-    var rep = nearestRep(reps, r, g, b, cache);
-    var dmc = dmcByRep[rep];
-    var di = DMC_LIST.indexOf(dmc);
-    if(!usedIdx.has(di)){ usedIdx.set(di, usedOrder.length); usedOrder.push(di); }
-    grid[i]=usedIdx.get(di);
+  var chosenIdx = selectChosenSet(pixels, gridW*gridH, reps, maxColours);
+  var chosen = chosenIdx.map(function(di){ return DMC_LIST[di]; });
+  var n = gridW*gridH, grid = new Array(n);
+  var cache = new Map();
+  function nearestChosen(r, g, b){
+    var key=((r&255)<<16)|((g&255)<<8)|(b&255);
+    var hit = cache.get(key); if(hit!==undefined) return hit;
+    var lab = rgbToLabf(r, g, b), bi=0, bd=Infinity;
+    for(var i=0;i<chosen.length;i++){
+      var d = labDist2(lab, chosen[i].lab);
+      if(d<bd){ bd=d; bi=i; }
+    }
+    cache.set(key, bi); return bi;
   }
-  var counts = new Array(usedOrder.length).fill(0);
-  grid.forEach(function(ci){ counts[ci]++; });
-  var colours = usedOrder.map(function(di, i){
-    var d = DMC_LIST[di];
-    return { code:d.code, name:d.name, hex:d.hex, count:counts[i], symbol:SYMBOLS[i%SYMBOLS.length],
-             skeins: Math.max(1, Math.ceil(counts[i]/STITCHES_PER_SKEIN_EST)),
-             skeinsExact: Math.round((counts[i]/STITCHES_PER_SKEIN_EST)*100)/100 };
+  if(opts.dither){
+    var work = new Float32Array(n*3);
+    for(var i=0;i<n;i++){ var p0=pxAt(pixels,i); work[i*3]=p0[0]; work[i*3+1]=p0[1]; work[i*3+2]=p0[2]; }
+    for(var y=0;y<gridH;y++){
+      for(var x=0;x<gridW;x++){
+        var idx=y*gridW+x;
+        var r=Math.max(0,Math.min(255,Math.round(work[idx*3]))),
+            g=Math.max(0,Math.min(255,Math.round(work[idx*3+1]))),
+            b=Math.max(0,Math.min(255,Math.round(work[idx*3+2])));
+        var ci = nearestChosen(r,g,b);
+        grid[idx]=ci;
+        var cRgb = chosen[ci].rgb;
+        var er=work[idx*3]-cRgb[0], eg=work[idx*3+1]-cRgb[1], eb=work[idx*3+2]-cRgb[2];
+        var nb=[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]];
+        for(var k=0;k<nb.length;k++){
+          var nx=x+nb[k][0], ny=y+nb[k][1];
+          if(nx<0||nx>=gridW||ny>=gridH) continue;
+          var ni=(ny*gridW+nx)*3, f=nb[k][2];
+          work[ni]+=er*f; work[ni+1]+=eg*f; work[ni+2]+=eb*f;
+        }
+      }
+    }
+  } else {
+    for(var j=0;j<n;j++){
+      var p = pxAt(pixels, j);
+      grid[j] = nearestChosen(p[0], p[1], p[2]);
+    }
+  }
+  var colours = chosen.map(function(d, i){
+    return { code:d.code, name:d.name, hex:d.hex, count:0, symbol:SYMBOLS[i%SYMBOLS.length],
+             skeins:1, skeinsExact:0 };
   });
-  return { width:gridW, height:gridH, grid:grid, colours:colours };
+  var pat = { width:gridW, height:gridH, grid:grid, colours:colours };
+  recountPattern(pat);
+  return pat;
+}
+
+/* Single source of truth for counts: recount every colour from the grid,
+   recompute skein figures, drop colours with 0 stitches (their grid cells
+   cannot exist, so dropping is safe) and remap grid indices. Cells holding
+   -1 are "no stitch" (erased) and are never counted. Remaining colours keep
+   their stored symbols. Mutates and returns the pattern. */
+function recountPattern(pat){
+  var counts = new Array(pat.colours.length).fill(0);
+  pat.grid.forEach(function(ci){ if(ci>=0 && ci<counts.length) counts[ci]++; });
+  var remap = new Array(pat.colours.length).fill(-1), kept = [];
+  pat.colours.forEach(function(c, i){
+    if(counts[i]>0){
+      remap[i]=kept.length;
+      c.count=counts[i];
+      c.skeins=Math.max(1, Math.ceil(counts[i]/STITCHES_PER_SKEIN_EST));
+      c.skeinsExact=Math.round((counts[i]/STITCHES_PER_SKEIN_EST)*100)/100;
+      kept.push(c);
+    }
+  });
+  pat.grid = pat.grid.map(function(ci){ return ci<0 ? -1 : remap[ci]; });
+  pat.colours = kept;
+  return pat;
+}
+
+/* Confetti cleanup: a cell flips to a neighbour colour only if, in its 3x3
+   neighbourhood, its own colour occurs exactly once AND one other colour
+   holds at least 6 of the other 8 cells. Max 2 passes. By construction this
+   cannot alter a 2-colour checkerboard (own colour occurs 4-5 times) or a
+   1px line (own colour occurs at least 3 times along the line). */
+function cleanConfetti(pat, passes){
+  var maxPasses = (passes===undefined ? 2 : passes);
+  for(var pass=0; pass<maxPasses; pass++){
+    var src = pat.grid.slice(), changed = false;
+    for(var y=0;y<pat.height;y++){
+      for(var x=0;x<pat.width;x++){
+        var idx=y*pat.width+x, own=src[idx];
+        if(own<0) continue;
+        var tally = new Map(), others=0;
+        for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){
+          if(dx===0&&dy===0) continue;
+          var nx=x+dx, ny=y+dy;
+          if(nx<0||ny<0||nx>=pat.width||ny>=pat.height) continue;
+          var v=src[ny*pat.width+nx]; others++;
+          tally.set(v,(tally.get(v)||0)+1);
+        }
+        if((tally.get(own)||0)>0) continue; /* own colour appears again nearby */
+        var bestC=-1, bestN=0;
+        tally.forEach(function(cnt, col){ if(col>=0 && cnt>bestN){ bestN=cnt; bestC=col; } });
+        if(bestC>=0 && bestN>=6 && others>=6){
+          pat.grid[idx]=bestC; changed=true;
+        }
+      }
+    }
+    if(!changed) break;
+  }
+  recountPattern(pat);
+  return pat;
 }
 
 /* Finished size: stitches / fabric count = inches; cm = inches * 2.54. */
@@ -127,19 +344,30 @@ function finishedSize(stitches, fabricCount){
 
 function patternToJSON(p){
   return JSON.stringify({ app:"StitchPix", version:1, width:p.width, height:p.height,
-    colours:p.colours.map(function(c){return {code:c.code,name:c.name,hex:c.hex,count:c.count,symbol:c.symbol};}),
+    colours:p.colours.map(function(c){return {code:c.code,name:c.name,hex:c.hex,count:c.count,symbol:c.symbol,skeins:c.skeins,skeinsExact:c.skeinsExact};}),
     grid:p.grid });
 }
 function patternFromJSON(text){
-  var o = JSON.parse(text);
-  if(!o || o.app!=="StitchPix" || !Array.isArray(o.grid) || o.grid.length!==o.width*o.height) throw new Error("Not a StitchPix pattern");
-  o.colours.forEach(function(c,i){ if(!c.symbol) c.symbol=SYMBOLS[i%SYMBOLS.length];
-    c.skeins=Math.max(1,Math.ceil(c.count/STITCHES_PER_SKEIN_EST)); });
-  return { width:o.width, height:o.height, grid:o.grid, colours:o.colours };
+  var o = (typeof text==="string") ? JSON.parse(text) : text;
+  if(!o || o.app!=="StitchPix" || !Array.isArray(o.grid) || !Array.isArray(o.colours) ||
+     o.grid.length!==o.width*o.height) throw new Error("Not a StitchPix pattern");
+  o.grid.forEach(function(v){
+    if(!Number.isInteger(v) || v<-1 || v>=o.colours.length) throw new Error("Pattern grid index out of range");
+  });
+  var colours = o.colours.map(function(c, i){
+    if(!c || typeof c.code!=="string" || typeof c.hex!=="string") throw new Error("Bad colour entry");
+    return { code:c.code, name:(typeof c.name==="string"?c.name:""), hex:c.hex,
+             count:0, symbol:c.symbol||SYMBOLS[i%SYMBOLS.length], skeins:1, skeinsExact:0 };
+  });
+  /* Never trust stored counts: recount everything from the grid. */
+  var pat = { width:o.width, height:o.height, grid:o.grid.slice(), colours:colours };
+  recountPattern(pat);
+  return pat;
 }
 
 if (typeof module!=="undefined" && module.exports){
   module.exports={SYMBOLS:SYMBOLS,STITCHES_PER_SKEIN_EST:STITCHES_PER_SKEIN_EST,SKEIN_LENGTH_M:SKEIN_LENGTH_M,
-    collectColours:collectColours,medianCut:medianCut,quantize:quantize,buildPattern:buildPattern,
+    collectColours:collectColours,medianCut:medianCut,quantize:quantize,buildPattern:buildPattern,selectChosenSet:selectChosenSet,
+    sampleToGrid:sampleToGrid,cleanConfetti:cleanConfetti,recountPattern:recountPattern,
     finishedSize:finishedSize,patternToJSON:patternToJSON,patternFromJSON:patternFromJSON};
 }

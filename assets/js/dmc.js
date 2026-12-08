@@ -2,7 +2,12 @@
    Floss numbers and colour names are the real DMC stranded-cotton range;
    hex values are SCREEN APPROXIMATIONS for display/matching only — always
    check against a physical DMC shade card before buying floss.
-   This is a curated subset (see DMC_PALETTE.length), NOT the full DMC range. */
+   This is a curated subset (see DMC_PALETTE.length), NOT the full DMC range.
+   Hex corrections (8 Dec 2026): DMC 554 = #DBB3CB and DMC 3033 = #E3D8CC,
+   sourced from the published DMC-to-RGB conversion chart at
+   https://dmc.crazyartzone.com/ (554: RGB 219,179,203; 3033: RGB 227,216,204).
+   The previous values duplicated 210 (#C4A8D8) and 842 (#D8C8B4) exactly, so
+   554 and 3033 could never be matched, not even by their own colour. */
 "use strict";
 var DMC_PALETTE = [
 ["Blanc","White","#FFFFFF"],["B5200","Snow White","#FAFAF5"],["ECRU","Ecru","#D8CBB0"],
@@ -25,7 +30,7 @@ var DMC_PALETTE = [
 ["500","Very Dark Blue Green","#18453B"],["501","Dark Blue Green","#2E6B5E"],["502","Medium Blue Green","#4E8577"],["504","Very Light Blue Green","#A8C8BC"],
 ["517","Dark Wedgwood","#2F5468"],["518","Light Wedgwood","#4E7A94"],["519","Sky Blue","#7EA8BE"],["520","Dark Fern Green","#4E6636"],
 ["522","Fern Green","#7A8B6F"],["523","Light Fern Green","#A8B39A"],["524","Very Light Fern Green","#C4CDB8"],["535","Ash Gray","#636363"],
-["543","Ultra Very Light Beige Brown","#E8DCC8"],["550","Very Dark Violet","#5B2A6E"],["552","Medium Violet","#7E4A90"],["553","Violet","#9B6BB5"],["554","Light Violet","#C4A8D8"],
+["543","Ultra Very Light Beige Brown","#E8DCC8"],["550","Very Dark Violet","#5B2A6E"],["552","Medium Violet","#7E4A90"],["553","Violet","#9B6BB5"],["554","Light Violet","#DBB3CB"],
 ["561","Very Dark Jade","#25604F"],["562","Medium Jade","#4C8A73"],["563","Light Jade","#7FB3A0"],["564","Very Light Jade","#A8D0BE"],
 ["580","Dark Moss Green","#5C6B35"],["581","Moss Green","#7A8B4F"],["597","Turquoise","#4595A8"],["598","Light Turquoise","#7FB8C4"],
 ["600","Very Dark Cranberry","#A82C50"],["601","Dark Cranberry","#C04070"],["602","Medium Cranberry","#D87093"],["603","Cranberry","#E89BB4"],
@@ -63,7 +68,7 @@ var DMC_PALETTE = [
 ["956","Geranium","#E57E8D"],["958","Dark Seagreen","#2A7F74"],["961","Dark Dusty Rose","#A85E6E"],["963","Ultra Very Light Dusty Rose","#F2DCE0"],
 ["964","Light Seagreen","#A8D8CE"],["967","Very Light Apricot","#FBE3D3"],["971","Pumpkin","#F28C28"],["972","Deep Canary","#EFB607"],["973","Bright Canary","#F5D90A"],
 ["986","Very Dark Forest Green","#1D3B27"],["988","Medium Forest Green","#4E7A52"],["991","Dark Aquamarine","#245E68"],["995","Dark Electric Blue","#26579B"],
-["3031","Very Dark Mocha Brown","#3B2D20"],["3033","Very Light Mocha Brown","#D8C8B4"],["3051","Dark Green Gray","#44503F"],["3064","Desert Sand","#BE9978"],
+["3031","Very Dark Mocha Brown","#3B2D20"],["3033","Very Light Mocha Brown","#E3D8CC"],["3051","Dark Green Gray","#44503F"],["3064","Desert Sand","#BE9978"],
 ["3072","Very Light Beaver Gray","#E4E4DE"],["3325","Light Baby Blue","#AECBEB"],["3326","Light Rose","#EFA9B8"],["3345","Dark Hunter Green","#1F5C3A"],
 ["3346","Hunter Green","#2E7D4F"],["3348","Light Yellow Green","#B8C98A"],["3364","Pine Green","#6B8A6B"],["3371","Black Brown","#1E1A16"],
 ["3607","Light Plum","#BF68A5"],["3687","Mauve","#A85A6E"],["3705","Dark Melon","#E06756"],["3712","Medium Salmon","#E68B79"],

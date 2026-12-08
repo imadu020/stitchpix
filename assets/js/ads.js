@@ -60,7 +60,15 @@ window.noteGenuineDownload = function () {
     if (loader) loader.remove();
     document.querySelectorAll(".ad-slot[data-slot]").forEach(function (slot) {
       if (!fill(slot)) {
-        setTimeout(function () { slot.remove(); }, 4500);
+        /* No code configured for this slot: remove it immediately so it
+           never leaves an empty reserved gap in the layout. */
+        slot.remove();
+      } else {
+        /* Code configured but nothing rendered (blocked/empty network):
+           collapse the slot after a grace period. */
+        setTimeout(function () {
+          if (!slot.querySelector("iframe, img, a, ins")) slot.remove();
+        }, 4500);
       }
     });
   }

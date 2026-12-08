@@ -15,6 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How Photo to Cross-Stitch Conversion Works | StitchPix">
 <meta name="twitter:description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
+<meta name="twitter:image" content="https://stitchpix.pages.dev/assets/og.png">
 <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
@@ -44,21 +45,26 @@
 </section>
 <section>
   <h2>Step 1 — Shrink to the grid</h2>
-  <p>Your photo is drawn onto a small canvas exactly the size of the stitch grid you chose — say
-  80 stitches wide, with the height following the photo's aspect ratio. Each canvas pixel becomes
-  one cross stitch.</p>
+  <p>Your photo is first drawn at its natural size (capped at 2,000 px on the long side), then
+  every stitch cell is computed as the true area average of the photo pixels it covers — say
+  80 stitches wide, with the height following the photo's aspect ratio. Each averaged cell becomes
+  one cross stitch, and thin lines and small details survive the shrink instead of vanishing.
+  The maker's limits are plain: charts up to 150 stitches wide, up to 40 colours.</p>
   <h2>Step 2 — Median-cut quantization</h2>
   <p>A photo holds thousands of colours; a chart needs a handful. StitchPix collects every colour
   in the shrunken image, then repeatedly splits the colour box with the widest channel range at
   its weighted median — the classic median-cut algorithm — until only your chosen number of
-  colours remains. Each surviving colour is the average of the pixels it stands for, weighted by
-  how many pixels use it, so big areas of sky or skin keep their true shade.</p>
+  colours remains. Each surviving colour is a real colour from your photo (the pixel nearest its
+  box's weighted average — a medoid, not a blend), so big areas of sky or skin keep their true shade.</p>
   <h2>Step 3 — Matching to real DMC floss</h2>
   <p>Every quantized colour is converted to the CIE Lab colour space and matched to the nearest of
   the 278 DMC stranded-cotton colours in the shipped palette, using perceptual (Lab)
-  distance — the same way a human eye judges "closest". Colours that land on the same floss are
-  merged, so the final chart often uses slightly fewer colours than you allowed. The hex values
-  shown are screen approximations of the floss shades — check against a physical DMC shade card.</p>
+  distance — the same way a human eye judges "closest". Then every stitch is re-checked against
+  the chosen floss set and assigned to whichever chosen floss is perceptually closest to it, and
+  the set itself is refined while a swap measurably improves the match. Colours that land on the
+  same floss are merged, so the final chart often uses slightly fewer colours than you allowed.
+  Optional Floyd–Steinberg dithering and stray-single-stitch cleanup are in the maker. The hex
+  values shown are screen approximations of the floss shades — check against a physical DMC shade card.</p>
   <h2>Choosing a colour count</h2>
   <p><strong>2–8 colours:</strong> logos, pixel-art looks, bold simple shapes. <strong>10–20:</strong>
   most photos — pets, houses, landscapes. <strong>25–40:</strong> portraits and anything with soft
@@ -84,5 +90,6 @@
   </div>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/motion.js" defer></script>
 </body>
 </html>
