@@ -1,20 +1,22 @@
-# Launch chain owed — StitchPix (built 8 Dec 2026, repo-complete, NOT live)
+# Launch chain owed — StitchPix (built 8 Dec 2026, LIVE 8 Dec 2026)
 
-Assumed live URL: https://stitchpix.pages.dev (BASE in build.py). All steps
-need the owner's signed-in Chrome / fleet accounts, per the standard fleet
-chain. Nothing here blocks the build; the site is complete and verified
+Live URL confirmed: https://stitchpix.pages.dev (BASE in build.py, no
+change needed). Remaining steps need the owner's signed-in Chrome / fleet
+accounts, per the standard fleet chain. The site is complete and verified
 locally (engine tests 28/28, including quantization, DMC matching,
-finished-size maths and JSON round-trip).
+finished-size maths and JSON round-trip) and live-verified after deploy.
 
-1. **GitHub repo** `imadu020/stitchpix` — create in the cloud browser
-   (the fleet PAT cannot create repos), then push this repo (branch `main`).
-2. **Cloudflare Pages** project `stitchpix` (legacy import flow,
-   production branch `main`, framework None, build command EMPTY, output `/`)
-   → confirms the live URL https://stitchpix.pages.dev. If the name is
-   taken and a suffixed URL is issued instead, update `BASE` in build.py,
-   rebuild, and re-push before continuing.
-3. **IndexNow** — ping all sitemap URLs once live (key
-   `71c1698d49ce2c590cc8d7afe25e3517`, key file already at repo root).
+1. **GitHub repo** `imadu020/stitchpix` — DONE 8 Dec 2026: repo created,
+   local repo pushed (branch `main`, initial push commit ec27104;
+   ls-remote verified remote main == local HEAD).
+2. **Cloudflare Pages** project `stitchpix` — DONE 8 Dec 2026: live at
+   https://stitchpix.pages.dev (production branch `main`, framework None,
+   output `/`). Homepage, /how-it-works/ and sitemap.xml all verified
+   HTTP 200 with real content after deployment.
+3. **IndexNow** — DONE 8 Dec 2026: POST to api.indexnow.org/indexnow with
+   homepage + all 5 sitemap URLs returned HTTP 202 Accepted (key
+   `71c1698d49ce2c590cc8d7afe25e3517`, key file at repo root, verified
+   live at https://stitchpix.pages.dev/71c1698d49ce2c590cc8d7afe25e3517.txt).
 4. **GSC** — create property, verify, submit sitemap. (No verification
    meta is in the heads yet — add the account token when the property is
    created, or verify via DNS/file.)
