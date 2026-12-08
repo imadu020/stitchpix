@@ -48,7 +48,12 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -57,7 +62,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <div id="loader" role="status">Loading StitchPix…</div>
 <header class="site-head">
   <div class="head-in">
-    <a class="brand" href="/"><span class="logo-mark">✜</span>Stitch<span>Pix</span></a>
+    <a class="brand" href="/"><span class="logo-mark"><img src="/assets/img/logo.svg" alt="" width="34" height="34"></span>Stitch<span>Pix</span></a>
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
