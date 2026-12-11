@@ -130,14 +130,9 @@ def directory():
 
 
 def foot(scripts=("ads",)):
-    # Smartlink: read the value from assets/js/ads.js (like the palette count);
-    # emit the labelled footer "Sponsored" link ONLY when it is non-empty.
-    with open(os.path.join(ROOT, "assets", "js", "ads.js"), encoding="utf-8") as _f:
-        _ads_src = re.sub(r"/\*.*?\*/", "", _f.read(), flags=re.S)  # ignore commented examples
-        _m = re.search(r'smartlink:\s*"([^"]*)"', _ads_src)
-    smartlink = _m.group(1) if _m else ""
-    sponsored = (f'  <p class="small"><a href="{smartlink}" rel="sponsored noopener" target="_blank">Sponsored</a></p>\n'
-                 if smartlink else "")
+    # Smartlink is genuine-download-hook ONLY (assets/js/ads.js
+    # noteGenuineDownload): deliberately NO footer "Sponsored" link is
+    # emitted here (11 Dec 2026 wiring decision, ADS_WIRE_11DEC.md).
     js = '<script src="/assets/js/ads.js" defer></script>\n<script src="/assets/js/motion.js" defer></script>'
     if "app" in scripts:
         js += ('\n<script src="/assets/js/dmc.js" defer></script>'
@@ -150,7 +145,7 @@ def foot(scripts=("ads",)):
   <div class="site-foot-in">
   <p><strong>StitchPix</strong> — turn any photo into a stitchable cross-stitch chart, free, in your browser. Palette checked {CHECKED}.</p>
   <p class="foot-note">{DISCLAIMER}</p>
-{sponsored}  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/faq/">FAQ</a> · <a href="/#all-our-websites">All our websites</a></p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/faq/">FAQ</a> · <a href="/#all-our-websites">All our websites</a></p>
   </div>
 </footer>
 {js}
