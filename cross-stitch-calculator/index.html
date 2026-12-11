@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#64DD17">
+<title>Cross Stitch Calculator — Fabric Size & Skeins | StitchPix</title>
+<meta name="description" content="Free cross stitch calculator: enter stitches and fabric count for finished size in inches and cm, fabric to cut with margin, and skein estimates.">
+<link rel="canonical" href="https://stitchpix.pages.dev/cross-stitch-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StitchPix">
+<meta property="og:title" content="Cross Stitch Calculator — Fabric Size & Skeins | StitchPix">
+<meta property="og:description" content="Free cross stitch calculator: enter stitches and fabric count for finished size in inches and cm, fabric to cut with margin, and skein estimates.">
+<meta property="og:url" content="https://stitchpix.pages.dev/cross-stitch-calculator/">
+<meta property="og:image" content="https://stitchpix.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="StitchPix — photo to cross-stitch pattern maker">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cross Stitch Calculator — Fabric Size & Skeins | StitchPix">
+<meta name="twitter:description" content="Free cross stitch calculator: enter stitches and fabric count for finished size in inches and cm, fabric to cut with margin, and skein estimates.">
+<meta name="twitter:image" content="https://stitchpix.pages.dev/assets/og.png">
+<link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"StitchPix","url":"https://stitchpix.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I work out the finished size of a cross-stitch pattern?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the stitch count by the fabric count: finished width in inches = stitches across divided by fabric count. A 140-stitch design on 14-count Aida finishes 10 inches wide. The calculator above does both dimensions, in inches and centimetres, for 11 to 28-count."}}, {"@type": "Question", "name": "How much fabric should I cut for cross stitch?", "acceptedAnswer": {"@type": "Answer", "text": "Cut at least 2 inches larger than the finished size on every side for a hoop, 3 inches if you plan to frame or lace the piece. The margin is added on all four sides, so a 3-inch margin makes the cut piece 6 inches wider and 6 inches taller than the design."}}, {"@type": "Question", "name": "How many stitches are in one skein of DMC floss?", "acceptedAnswer": {"@type": "Answer", "text": "One DMC skein is 8.7 m of six-strand floss. Stitching with two strands, a common planning figure is roughly 1,500 full cross stitches per skein. More strands use floss faster, so the calculator scales the estimate by strand count. It is an estimate \u2014 tension and fabric count change the real number, so buy a little extra, ideally from the same dye lot."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StitchPix Cross-Stitch Calculator", "url": "https://stitchpix.pages.dev/cross-stitch-calculator/", "applicationCategory": "DesignApplication", "operatingSystem": "Any (browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "StitchPix", "item": "https://stitchpix.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Cross Stitch Calculator", "item": "https://stitchpix.pages.dev/cross-stitch-calculator/"}]}</script>
+</head>
+<body>
+<div id="loader" role="status">Loading StitchPix…</div>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark"><img src="/assets/img/logo.svg" alt="" width="34" height="34"></span>Stitch<span>Pix</span></a>
+    <nav><a href="/">Pattern Maker</a><a href="/text-to-cross-stitch/">Text Maker</a><a href="/cross-stitch-calculator/">Calculator</a><a href="/dmc-colour-chart/">DMC Colours</a><a href="/faq/">FAQ</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero">
+  <p class="kicker">Free · No sign-up · Works on your device</p>
+  <h1>Cross-stitch <span>calculator</span></h1>
+  <p class="lede">How big will it finish, how much fabric do you cut, and how much floss do you
+  buy? Enter your pattern's size in stitches — the answers update as you type.</p>
+</section>
+<section id="calc">
+  <div class="controls">
+    <label class="fld">Width (stitches) <input type="number" id="calc-w" min="1" max="2000" value="140"></label>
+    <label class="fld">Height (stitches) <input type="number" id="calc-h" min="1" max="2000" value="100"></label>
+    <label class="fld">Fabric count <select id="calc-count"></select></label>
+    <label class="fld">Margin each side
+      <select id="calc-margin">
+        <option value="1">1 in (card / ornament)</option>
+        <option value="2">2 in (hoop)</option>
+        <option value="3" selected>3 in (framing)</option>
+      </select></label>
+    <label class="fld">Strands
+      <select id="calc-strands">
+        <option value="1">1 strand</option>
+        <option value="2" selected>2 strands</option>
+        <option value="3">3 strands</option>
+        <option value="4">4 strands</option>
+        <option value="6">6 strands</option>
+      </select></label>
+    <label class="fld">Stitches of one colour (optional) <input type="number" id="calc-colour-stitches" min="0" max="1000000" value="3000"></label>
+  </div>
+  <div class="stats" id="calc-out" role="status" aria-live="polite"></div>
+  <h2>The same design on every fabric count</h2>
+  <div class="table-scroll" id="calc-table"></div>
+  <p class="small">Maths, stated plainly: finished size = stitches ÷ fabric count. Fabric to cut
+  adds your margin on every side. Skein figures use the planning estimate of roughly 1,500 full
+  cross stitches per 8.7 m DMC skein at 2 strands, scaled by strand count — an estimate, not a
+  guarantee. <a href="/fabric-counts/">Fabric counts explained →</a></p>
+</section>
+<div class="ad-slot" data-slot="in-content"></div>
+<section>
+  <h2>Planning a photo pattern?</h2>
+  <p>The <a href="/">photo to cross-stitch maker</a> shows the finished size live while you choose
+  stitch width and colours, and its legend counts stitches and skeins per colour for you. For a
+  name or saying, the <a href="/text-to-cross-stitch/">text maker</a> does the same for lettering.</p>
+  <h2>Calculator questions</h2>
+  <h3>How do I work out the finished size of a cross-stitch pattern?</h3><p>Divide the stitch count by the fabric count: finished width in inches = stitches across divided by fabric count. A 140-stitch design on 14-count Aida finishes 10 inches wide. The calculator above does both dimensions, in inches and centimetres, for 11 to 28-count.</p><h3>How much fabric should I cut for cross stitch?</h3><p>Cut at least 2 inches larger than the finished size on every side for a hoop, 3 inches if you plan to frame or lace the piece. The margin is added on all four sides, so a 3-inch margin makes the cut piece 6 inches wider and 6 inches taller than the design.</p><h3>How many stitches are in one skein of DMC floss?</h3><p>One DMC skein is 8.7 m of six-strand floss. Stitching with two strands, a common planning figure is roughly 1,500 full cross stitches per skein. More strands use floss faster, so the calculator scales the estimate by strand count. It is an estimate — tension and fabric count change the real number, so buy a little extra, ideally from the same dye lot.</p>
+</section><div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#880E4F" href="https://crochet-library.pages.dev"><span class="sister-mark">C</span><span class="sister-body"><strong>Crochet Library</strong><span>44 crochet stitches illustrated + free patterns</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#0277BD" href="https://photomint.pages.dev"><span class="sister-mark">P</span><span class="sister-body"><strong>PhotoMint</strong><span>Photo editor & ID photos in your browser</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#D500F9" href="https://figurinhas-2yt.pages.dev"><span class="sister-mark">F</span><span class="sister-body"><strong>Figurinhas BR</strong><span>Sticker maker — create and share sticker packs</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#33691E" href="https://webmintpk.pages.dev"><span class="sister-mark">W</span><span class="sister-body"><strong>WebMint Hub</strong><span>All our free sites in one hub</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>StitchPix</strong> — turn any photo into a stitchable cross-stitch chart, free, in your browser. Palette checked 8 December 2026.</p>
+  <p class="foot-note">StitchPix is a free pattern maker. Floss numbers and colour names are from the real DMC stranded-cotton range, but the hex values shown are screen approximations — check against a physical DMC shade card before buying floss. Skein counts are estimates, not guarantees.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/faq/">FAQ</a> · <a href="/#all-our-websites">All our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/motion.js" defer></script>
+<script src="/assets/js/dmc.js" defer></script>
+<script src="/assets/js/tools.js" defer></script>
+</body>
+</html>

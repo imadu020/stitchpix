@@ -342,6 +342,85 @@ function finishedSize(stitches, fabricCount){
   return { inches: Math.round(inches*100)/100, cm: Math.round(inches*2.54*100)/100 };
 }
 
+/* Mirror the chart left-right (for iron-on transfers / facing pairs).
+   Colours and counts are untouched; only cell positions move. */
+function flipPattern(pat){
+  var g = new Array(pat.grid.length);
+  for (var y=0; y<pat.height; y++)
+    for (var x=0; x<pat.width; x++)
+      g[y*pat.width + (pat.width-1-x)] = pat.grid[y*pat.width + x];
+  pat.grid = g;
+  return pat;
+}
+
+/* Rotate the chart 90 degrees clockwise: width and height swap. */
+function rotatePattern(pat){
+  var w = pat.width, h = pat.height, g = new Array(pat.grid.length);
+  for (var y=0; y<h; y++)
+    for (var x=0; x<w; x++)
+      g[x*h + (h-1-y)] = pat.grid[y*w + x];
+  pat.width = h; pat.height = w; pat.grid = g;
+  return pat;
+}
+
+/* Vector chart export: one rect per stitch plus a text legend, so the SVG
+   scales cleanly for print. view: "colour" | "symbol" | "both". */
+function patternToSVG(pat, view){
+  var cell = 20, pad = 16, head = 56, rowH = 26;
+  var W = pad*2 + pat.width*cell;
+  var H = head + pat.height*cell + 34 + pat.colours.length*rowH + pad;
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  var out = ['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+
+             '" viewBox="0 0 '+W+' '+H+'" font-family="sans-serif">',
+             '<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>',
+             '<text x="'+pad+'" y="26" font-size="20" font-weight="bold" fill="#1c2416">StitchPix pattern — '+
+               pat.width+'x'+pat.height+' stitches</text>',
+             '<text x="'+pad+'" y="46" font-size="13" fill="#44513a">One square = one full cross stitch. Floss shades are screen approximations.</text>'];
+  for (var y=0; y<pat.height; y++){
+    for (var x=0; x<pat.width; x++){
+      var ci = pat.grid[y*pat.width+x];
+      var rx = pad + x*cell, ry = head + y*cell;
+      if (ci < 0){
+        out.push('<rect x="'+rx+'" y="'+ry+'" width="'+cell+'" height="'+cell+'" fill="#fdfdf6"/>');
+        continue;
+      }
+      var c = pat.colours[ci];
+      out.push('<rect x="'+rx+'" y="'+ry+'" width="'+cell+'" height="'+cell+'" fill="'+
+               (view==="symbol" ? "#ffffff" : c.hex)+'"/>');
+      if (view==="symbol" || view==="both"){
+        var fill = "#222222";
+        if (view==="both"){
+          var rgb = [parseInt(c.hex.slice(1,3),16), parseInt(c.hex.slice(3,5),16), parseInt(c.hex.slice(5,7),16)];
+          fill = (0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2]) > 150 ? "#222222" : "#ffffff";
+        }
+        out.push('<text x="'+(rx+cell/2)+'" y="'+(ry+cell/2+5)+'" font-size="14" font-weight="bold" text-anchor="middle" fill="'+fill+'">'+esc(c.symbol)+'</text>');
+      }
+    }
+  }
+  /* grid lines: light every stitch, stronger every 10 */
+  var d = "", d10 = "";
+  for (var i=0; i<=pat.width; i++){
+    var lx = pad + i*cell;
+    (i%10===0 ? d10 += "M"+lx+" "+head+"V"+(head+pat.height*cell) : d += "M"+lx+" "+head+"V"+(head+pat.height*cell));
+  }
+  for (var j=0; j<=pat.height; j++){
+    var ly = head + j*cell;
+    (j%10===0 ? d10 += "M"+pad+" "+ly+"H"+(pad+pat.width*cell) : d += "M"+pad+" "+ly+"H"+(pad+pat.width*cell));
+  }
+  out.push('<path d="'+d+'" stroke="rgba(0,0,0,0.14)" stroke-width="1" fill="none"/>');
+  out.push('<path d="'+d10+'" stroke="rgba(0,0,0,0.4)" stroke-width="1" fill="none"/>');
+  var ly0 = head + pat.height*cell + 30;
+  out.push('<text x="'+pad+'" y="'+ly0+'" font-size="17" font-weight="bold" fill="#1c2416">Legend</text>');
+  pat.colours.forEach(function(c, i){
+    var ry = ly0 + 14 + i*rowH;
+    out.push('<rect x="'+pad+'" y="'+(ry-13)+'" width="18" height="18" fill="'+c.hex+'" stroke="rgba(0,0,0,0.35)"/>');
+    out.push('<text x="'+(pad+26)+'" y="'+ry+'" font-size="15" fill="#1c2416">'+
+      esc(c.symbol)+"  DMC "+esc(c.code)+" — "+esc(c.name)+"  ·  "+c.count+" stitches</text>");
+  });
+  out.push("</svg>");
+  return out.join("\n");
+}
+
 function patternToJSON(p){
   return JSON.stringify({ app:"StitchPix", version:1, width:p.width, height:p.height,
     colours:p.colours.map(function(c){return {code:c.code,name:c.name,hex:c.hex,count:c.count,symbol:c.symbol,skeins:c.skeins,skeinsExact:c.skeinsExact};}),
@@ -369,5 +448,6 @@ if (typeof module!=="undefined" && module.exports){
   module.exports={SYMBOLS:SYMBOLS,STITCHES_PER_SKEIN_EST:STITCHES_PER_SKEIN_EST,SKEIN_LENGTH_M:SKEIN_LENGTH_M,
     collectColours:collectColours,medianCut:medianCut,quantize:quantize,buildPattern:buildPattern,selectChosenSet:selectChosenSet,
     sampleToGrid:sampleToGrid,cleanConfetti:cleanConfetti,recountPattern:recountPattern,
-    finishedSize:finishedSize,patternToJSON:patternToJSON,patternFromJSON:patternFromJSON};
+    finishedSize:finishedSize,patternToJSON:patternToJSON,patternFromJSON:patternFromJSON,
+    flipPattern:flipPattern,rotatePattern:rotatePattern,patternToSVG:patternToSVG};
 }

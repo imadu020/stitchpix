@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#64DD17">
 <title>How Photo to Cross-Stitch Conversion Works | StitchPix</title>
 <meta name="description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
 <link rel="canonical" href="https://stitchpix.pages.dev/how-it-works/">
@@ -12,6 +13,9 @@
 <meta property="og:description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
 <meta property="og:url" content="https://stitchpix.pages.dev/how-it-works/">
 <meta property="og:image" content="https://stitchpix.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="StitchPix — photo to cross-stitch pattern maker">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How Photo to Cross-Stitch Conversion Works | StitchPix">
 <meta name="twitter:description" content="Median-cut colour quantization, CIE Lab matching to real DMC floss, and how to choose colour counts and stitch widths for a chart that actually stitches well.">
@@ -31,7 +35,7 @@
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><span class="logo-mark"><img src="/assets/img/logo.svg" alt="" width="34" height="34"></span>Stitch<span>Pix</span></a>
-    <nav><a href="/">Pattern Maker</a><a href="/how-it-works/">How It Works</a><a href="/fabric-counts/">Fabric Counts</a><a href="/faq/">FAQ</a><a href="/about/">About</a></nav>
+    <nav><a href="/">Pattern Maker</a><a href="/text-to-cross-stitch/">Text Maker</a><a href="/cross-stitch-calculator/">Calculator</a><a href="/dmc-colour-chart/">DMC Colours</a><a href="/faq/">FAQ</a><a href="/about/">About</a></nav>
   </div>
 </header>
 <main>
@@ -49,7 +53,7 @@
   every stitch cell is computed as the true area average of the photo pixels it covers — say
   80 stitches wide, with the height following the photo's aspect ratio. Each averaged cell becomes
   one cross stitch, and thin lines and small details survive the shrink instead of vanishing.
-  The maker's limits are plain: charts up to 150 stitches wide, up to 40 colours.</p>
+  The maker's limits are plain: charts up to 200 stitches wide, up to 40 colours.</p>
   <h2>Step 2 — Median-cut quantization</h2>
   <p>A photo holds thousands of colours; a chart needs a handful. StitchPix collects every colour
   in the shrunken image, then repeatedly splits the colour box with the widest channel range at
@@ -75,7 +79,8 @@
   real photographic detail. Remember the trade-off: doubling the width quadruples the stitches —
   and roughly quadruples your stitching time.</p>
   <p><a class="btn" href="/">Open the maker</a></p>
-</section><div class="ad-slot" data-slot="page-bottom"></div>
+</section>
+<div class="ad-slot" data-slot="in-content"></div><div class="ad-slot" data-slot="page-bottom"></div>
 </main>
 <section class="sisters">
   <h2>Related sites</h2>

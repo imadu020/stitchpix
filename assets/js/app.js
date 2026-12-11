@@ -93,6 +93,19 @@
         var ci=p.grid[gy*p.width+gx];
         if(ci<0){ ctx.fillStyle="#fdfdf6"; ctx.fillRect(ox+gx*cell,oy+gy*cell,cell,cell); continue; }
         var c=p.colours[ci];
+        if(view==="stitched"){
+          /* Stitched preview: each cell drawn as a real cross of floss on
+             fabric, so the maker shows the finished look, not just blocks. */
+          ctx.fillStyle="#fdfdf6"; ctx.fillRect(ox+gx*cell,oy+gy*cell,cell,cell);
+          var pad=Math.max(0.5,cell*0.08);
+          ctx.strokeStyle=c.hex; ctx.lineWidth=Math.max(1.5,cell*0.34); ctx.lineCap="round";
+          ctx.beginPath();
+          ctx.moveTo(ox+gx*cell+pad,oy+gy*cell+pad);
+          ctx.lineTo(ox+(gx+1)*cell-pad,oy+(gy+1)*cell-pad);
+          ctx.moveTo(ox+(gx+1)*cell-pad,oy+gy*cell+pad);
+          ctx.lineTo(ox+gx*cell+pad,oy+(gy+1)*cell-pad);
+          ctx.stroke();
+        } else
         if(view==="symbol"){
           ctx.fillStyle="#ffffff"; ctx.fillRect(ox+gx*cell,oy+gy*cell,cell,cell);
           ctx.fillStyle="#222"; ctx.font="bold "+Math.max(7,cell-3)+"px sans-serif";
@@ -192,7 +205,7 @@
   /* ---------- editing: paint / drag-paint / fill / erase / undo ---------- */
   function pushUndo(){
     if(!state.pattern) return;
-    state.undoStack.push(JSON.stringify({grid:state.pattern.grid, colours:state.pattern.colours}));
+    state.undoStack.push(JSON.stringify({grid:state.pattern.grid, colours:state.pattern.colours, width:state.pattern.width, height:state.pattern.height}));
     if(state.undoStack.length>50) state.undoStack.shift();
   }
   function restorePaintIdx(){
@@ -203,6 +216,7 @@
     var s=state.undoStack.pop(); if(!s||!state.pattern) return;
     var snap=JSON.parse(s);
     state.pattern.grid=snap.grid; state.pattern.colours=snap.colours;
+    if(snap.width){ state.pattern.width=snap.width; state.pattern.height=snap.height; }
     restorePaintIdx();
     renderAll();
   }
@@ -323,13 +337,23 @@
     if(!state.pattern) return;
     download(new Blob([patternToJSON(state.pattern)],{type:"application/json"}),"stitchpix-pattern.json");
   }
+  function exportSVG(){
+    if(!state.pattern) return;
+    var view = state.view==="stitched" ? "colour" : state.view;
+    download(new Blob([patternToSVG(state.pattern, view)],{type:"image/svg+xml"}),"stitchpix-pattern.svg");
+  }
+  function transformPattern(fn){
+    if(!state.pattern) return;
+    pushUndo(); fn(state.pattern); finishEdit();
+    setStatus("Chart updated — Undo steps back if that was not what you wanted.");
+  }
   var pdfLoading=false;
   function exportPDF(){
     if(!state.pattern || pdfLoading) return;
     var go=function(){
       pdfLoading=false;
       try{
-        var blob=window.StitchPixPDF.generate(state.pattern, fabric(), state.view);
+        var blob=window.StitchPixPDF.generate(state.pattern, fabric(), state.view==="stitched"?"colour":state.view);
         download(blob, "stitchpix-pattern.pdf");
       }catch(e){ setStatus("The PDF couldn't be built — try the PNG export instead."); }
     };
@@ -460,6 +484,9 @@
     $("#export-png").addEventListener("click", exportPNG);
     $("#export-pdf").addEventListener("click", exportPDF);
     $("#export-json").addEventListener("click", exportJSON);
+    var svgBtn=$("#export-svg"); if(svgBtn) svgBtn.addEventListener("click", exportSVG);
+    var flipBtn=$("#flip-btn"); if(flipBtn) flipBtn.addEventListener("click", function(){ transformPattern(flipPattern); });
+    var rotBtn=$("#rotate-btn"); if(rotBtn) rotBtn.addEventListener("click", function(){ transformPattern(rotatePattern); });
     $("#print-btn").addEventListener("click", function(){ window.print(); });
     $("#save-btn").addEventListener("click", savePattern);
     $("#import-json").addEventListener("change", function(){
