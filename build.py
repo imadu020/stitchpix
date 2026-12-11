@@ -65,6 +65,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 {ld_extra}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div id="loader" role="status">Loading StitchPix…</div>
 <header class="site-head">
   <div class="head-in">
@@ -72,7 +73,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
@@ -184,8 +185,8 @@ def faq_ld(faqs):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-def faq_html(faqs):
-    return "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+def faq_html(faqs, level=3):
+    return "".join(f"<h{level}>{q}</h{level}><p>{a}</p>" for q, a in faqs)
 
 
 def app_ld(name, path):
@@ -474,7 +475,7 @@ PAGES["faq/index.html"] = page(
   <p class="kicker">FAQ</p>
   <h1>Questions, <span>answered honestly</span></h1>
 </section>
-<section>{faq_html(FAQS)}</section>
+<section>{faq_html(FAQS, level=2)}</section>
 <div class="ad-slot" data-slot="in-content"></div>""", faq_ld(FAQS))
 
 PAGES["about/index.html"] = page(
