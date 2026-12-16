@@ -140,7 +140,7 @@ def foot(scripts=("ads",)):
     # Smartlink is genuine-download-hook ONLY (assets/js/ads.js
     # noteGenuineDownload): deliberately NO footer "Sponsored" link is
     # emitted here (11 Dec 2026 wiring decision, ADS_WIRE_11DEC.md).
-    js = '<script src="/assets/js/ads.js" defer></script>\n<script src="/assets/js/motion.js" defer></script>'
+    js = '<script src="/assets/js/ads.js?v=2" defer></script>\n<script src="/assets/js/motion.js" defer></script>'
     if "tools" in scripts:
         js += ('\n<script src="/assets/js/dmc.js" defer></script>'
                '\n<script src="/assets/js/tools.js" defer></script>')
@@ -714,10 +714,49 @@ PAGES["404.html"] = head("Page not found — StitchPix", "That page is not here.
 <p><a class="btn" href="/">Open StitchPix</a></p></section>""" + foot()
 
 
+def _relocate_ads(html):
+    """Ads placement 16 Dec 2026: leader below hero / mid-page, Native near
+    tool/result, 300 at page end; never stacked. Mirrors the live HTML."""
+    def take(t, name):
+        m = re.search(r'<div class="ad-slot[^"]*" data-slot="%s"></div>\n?' % name, t)
+        return (t[:m.start()] + t[m.end():], m.group(0).strip()) if m else (t, None)
+    def hero_close(t):
+        m = re.search(r'<section class="hero[^"]*"[^>]*>', t)
+        if not m: return None
+        c = t.find("</section>", m.end())
+        return c + len("</section>") if c >= 0 else None
+    def before_h2_near(t, elem, frac):
+        slots = [m.start() for m in re.finditer(r'data-slot=', t)]
+        cands = [m.start() for m in re.finditer(r'<h2[^>]*>', t)
+                 if all(abs(m.start() - x) > 1500 for x in slots)]
+        if not cands: return t
+        pos = min(cands, key=lambda s: abs(s - len(t) * frac))
+        return t[:pos] + elem + "\n" + t[pos:]
+        html, leader = take(html, "page-top")
+    if leader:
+        mi = re.search(r'data-slot="in-content"', html)
+        mb = re.search(r'data-slot="page-bottom"', html)
+        if mi and mb and abs(mi.start() - mb.start()) < 1200:
+            html, native = take(html, "in-content")
+            hc = hero_close(html)
+            if hc: html = html[:hc] + "\n" + native + "\n" + html[hc:]
+        hc = hero_close(html)
+        if hc and not re.search(r'data-slot=', html[hc:hc+700]):
+            html = html[:hc] + "\n" + leader + "\n" + html[hc:]
+        else:
+            html = before_h2_near(html, leader, 0.72)
+        # short page: drop leader rather than stack it
+        pos = [(m.group(1), m.start()) for m in re.finditer(r'data-slot="([^"]+)"', html)]
+        if any(y - x < 800 for (a, x), (b, y) in zip(pos, pos[1:])):
+            html, _ = take(html, "page-top")
+    return html
+
+
 def build():
     for rel, html in PAGES.items():
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        html = _relocate_ads(html)
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
