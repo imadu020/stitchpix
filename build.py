@@ -87,12 +87,18 @@ SISTERS = [
 ]
 
 
-def sisters():
+FILE_CONVERTER_CARD = (
+    '<a class="sister-card" style="--sc:#E53935" href="https://pdftoolshub.pages.dev/file-converter/">'
+    '<span class="sister-mark">F</span><span class="sister-body"><strong>Convert any file — Word, PDF, Excel, image, video</strong>'
+    '<span>Free file converter on PDF Tools Hub</span></span><span class="sister-go">Open \u2192</span></a>')
+
+
+def sisters(extra=""):
     cards = "".join(
         f'<a class="sister-card" style="--sc:{c}" href="{u}">'
         f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
-        for n, m, c, u, d in SISTERS)
+        for n, m, c, u, d in SISTERS) + extra
     return f"""<section class="sisters">
   <h2>Related sites</h2>
   <div class="sister-grid">{cards}</div>
@@ -136,7 +142,7 @@ def directory():
             '</section>\n')
 
 
-def foot(scripts=("ads",)):
+def foot(scripts=("ads",), extra_sister=""):
     # Smartlink is genuine-download-hook ONLY (assets/js/ads.js
     # noteGenuineDownload): deliberately NO footer "Sponsored" link is
     # emitted here (11 Dec 2026 wiring decision, ADS_WIRE_11DEC.md).
@@ -150,7 +156,7 @@ def foot(scripts=("ads",)):
                '\n<script src="/assets/js/app.js" defer></script>')
     return f"""<div class="ad-slot" data-slot="page-bottom"></div>
 </main>
-{sisters()}
+{sisters(extra_sister)}
 <footer class="site-foot">
   <div class="site-foot-in">
   <p><strong>StitchPix</strong> — turn any photo into a stitchable cross-stitch chart, free, in your browser. Palette checked {CHECKED}.</p>
@@ -176,7 +182,7 @@ def breadcrumb_ld(title, path):
 def page(title, desc, path, body, ld_extra="", scripts=("ads",)):
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title, path)
-    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(scripts)
+    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(scripts, FILE_CONVERTER_CARD if path == "/" else "")
 
 
 def faq_ld(faqs):
