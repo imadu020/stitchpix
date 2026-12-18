@@ -65,7 +65,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18b">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
 </head>
